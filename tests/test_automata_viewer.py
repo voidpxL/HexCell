@@ -17,8 +17,8 @@ from hexcell.automata.viewer import HexCAViewer
 
 class HexCAViewerTests(unittest.TestCase):
     def test_draw_select_and_step(self) -> None:
-        engine = build_ca_demo_engine(radius=2)
-        viewer = HexCAViewer(engine=engine, hex_size=10.0)
+        engine, rules = build_ca_demo_engine(radius=2)
+        viewer = HexCAViewer(engine=engine, hex_size=10.0, available_rules=rules)
         fig, _ = viewer.draw()
 
         viewer.select_coord((0, 0))
@@ -32,6 +32,14 @@ class HexCAViewerTests(unittest.TestCase):
         viewer.step()
         self.assertEqual(engine.step_index, before + 1)
         self.assertIn("step:", viewer.info_text_artist.get_text())
+        self.assertIn("rule:", viewer.info_text_artist.get_text())
+
+        previous_name = engine.rule_name()
+        viewer.cycle_rule()
+        self.assertNotEqual(engine.rule_name(), previous_name)
+
+        viewer.adjust_rule_parameter(1)
+        self.assertTrue(engine.rule_parameters())
 
         viewer.close()
         plt.close(fig)

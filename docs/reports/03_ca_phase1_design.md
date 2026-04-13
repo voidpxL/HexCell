@@ -105,11 +105,13 @@ hexcell/automata/
 
 - 维护 `current_states`
 - 维护初始状态快照
+- 持有当前 CA 规则
 - 执行 `step()`
 - `reset()`
 - `set_state()`
 - `clear()`
 - `randomize()`
+- `set_rule()`
 - 统计各状态数量
 
 ## 可视化目标
@@ -122,6 +124,8 @@ hexcell/automata/
 - 自动播放与暂停
 - 选中格直接赋状态
 - 随机初始化
+- 多规则切换
+- 当前规则主参数调整
 
 ## 与现有地图层的关系
 
@@ -137,6 +141,52 @@ hexcell/automata/
 - 下一步如何更新
 
 两者是组合关系，不是继承或互相嵌套。
+
+## 规则系统设计
+
+第一版不再把规则写死为单一实现，而是使用统一规则接口。
+
+建议结构：
+
+- `BaseCARule`
+- `DiscretePropagationRule`
+- `CyclicDominanceRule`
+
+能力要求：
+
+- 每条规则可以自描述
+- 每条规则可以暴露参数字典
+- 每条规则可以在运行时调整一个主参数
+
+说明：
+
+- 这不是为了做“万能框架”
+- 只是为了把规则切换和参数调节从 viewer / engine 中解耦出来
+
+## 当前支持的规则
+
+### `propagation`
+
+- `idle` 在活跃邻居数达到阈值后转为 `seed`
+- `seed -> active -> decay -> idle`
+
+主参数：
+
+- `activation_threshold`
+
+### `propagation_strict`
+
+和 `propagation` 相同，但阈值更高，用于快速比较传播灵敏度差异。
+
+### `cyclic_dominance`
+
+状态按 `idle -> seed -> active -> decay -> idle` 的顺序循环。
+
+当邻域中“下一状态”的数量达到阈值时，当前格才会推进到下一状态。
+
+主参数：
+
+- `domination_threshold`
 
 ## 风险点
 

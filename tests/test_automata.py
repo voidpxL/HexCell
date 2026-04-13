@@ -6,7 +6,7 @@ import random
 import unittest
 
 from hexcell.automata.engine import HexCAEngine
-from hexcell.automata.rules import DiscretePropagationRule
+from hexcell.automata.rules import CyclicDominanceRule, DiscretePropagationRule
 from hexcell.automata.state import CA_ACTIVE, CA_DECAY, CA_IDLE, CA_SEED
 from hexcell.model.world import HexWorld
 
@@ -55,6 +55,24 @@ class HexCAEngineTests(unittest.TestCase):
         counts = engine.state_counts()
         self.assertEqual(sum(counts.values()), len(world.cells))
         self.assertGreater(counts.get(CA_IDLE, 0), 0)
+
+    def test_rule_switching_changes_engine_rule(self) -> None:
+        world = HexWorld.from_hexagon(radius=1)
+        engine = HexCAEngine(world=world, rule=DiscretePropagationRule(activation_threshold=2))
+        new_rule = CyclicDominanceRule(domination_threshold=3)
+
+        engine.set_rule(new_rule)
+
+        self.assertEqual(engine.rule_name(), "cyclic_dominance")
+        self.assertEqual(engine.rule_parameters()["domination_threshold"], 3)
+
+    def test_rule_parameter_adjustment(self) -> None:
+        rule = DiscretePropagationRule(activation_threshold=2)
+
+        changed = rule.adjust_primary_parameter(1)
+
+        self.assertTrue(changed)
+        self.assertEqual(rule.activation_threshold, 3)
 
 
 if __name__ == "__main__":

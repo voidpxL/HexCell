@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from hexcell.core.coords import HexCoord
 from hexcell.model.world import HexWorld
 
-from .rules import DiscretePropagationRule, RuleContext
+from .rules import BaseCARule, RuleContext
 from .state import CA_ACTIVE, CA_IDLE, EDITABLE_STATES, empty_state_map
 
 
@@ -18,7 +18,7 @@ class HexCAEngine:
     """Owns CA state independently from the map world and updates it step by step."""
 
     world: HexWorld
-    rule: DiscretePropagationRule
+    rule: BaseCARule
     current_states: dict[HexCoord, int] = field(init=False)
     initial_states: dict[HexCoord, int] = field(init=False)
     step_index: int = field(default=0, init=False)
@@ -68,6 +68,18 @@ class HexCAEngine:
         self.current_states = next_states
         self.step_index += 1
         return dict(self.current_states)
+
+    def set_rule(self, rule: BaseCARule) -> None:
+        self.rule = rule
+
+    def rule_name(self) -> str:
+        return getattr(self.rule, "name", self.rule.__class__.__name__)
+
+    def rule_description(self) -> str:
+        return self.rule.describe()
+
+    def rule_parameters(self) -> dict[str, int | float | str | bool]:
+        return self.rule.parameter_items()
 
     def state_counts(self) -> dict[int, int]:
         counts = Counter(self.current_states.values())

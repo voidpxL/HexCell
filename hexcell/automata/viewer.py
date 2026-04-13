@@ -32,6 +32,7 @@ class HexCAViewer:
         show_coords: bool = False,
         style: CAViewerStyle | None = None,
         interval_ms: int = 500,
+        available_rules: list | None = None,
     ) -> None:
         self.engine = engine
         self.world = engine.world
@@ -39,6 +40,8 @@ class HexCAViewer:
         self.show_coords = show_coords
         self.style = style or CAViewerStyle()
         self.interval_ms = interval_ms
+        self.available_rules = list(available_rules or [engine.rule])
+        self.rule_index = self._find_current_rule_index()
 
         self.fig = None
         self.ax = None
@@ -142,6 +145,23 @@ class HexCAViewer:
         self._refresh_status()
         self._request_draw()
 
+    def cycle_rule(self, step: int = 1) -> None:
+        if not self.available_rules:
+            return
+        self.rule_index = (self.rule_index + step) % len(self.available_rules)
+        self.engine.set_rule(self.available_rules[self.rule_index])
+        self._refresh_info_panel()
+        self._refresh_status()
+        self._request_draw()
+
+    def adjust_rule_parameter(self, delta: int) -> None:
+        changed = self.engine.rule.adjust_primary_parameter(delta)
+        if not changed:
+            return
+        self._refresh_info_panel()
+        self._refresh_status()
+        self._request_draw()
+
     def set_selected_state(self, state_id: int) -> None:
         if self.selected_coord is None:
             return
@@ -191,9 +211,25 @@ class HexCAViewer:
             "",
             f"step: {self.engine.step_index}",
             f"playing: {self.playing}",
+            f"rule: {self.engine.rule_name()}",
             "",
-            "counts:",
+            "rule params:",
         ]
+        params = self.engine.rule_parameters()
+        if params:
+            for key, value in params.items():
+                lines.append(f"  {key}: {value}")
+        else:
+            lines.append("  none")
+
+        lines.extend(
+            [
+                "",
+                f"rule info: {self.engine.rule_description()}",
+                "",
+                "counts:",
+            ]
+        )
         for state_id in EDITABLE_STATES:
             lines.append(f"  {STATE_NAMES[state_id]}: {counts.get(state_id, 0)}")
 
@@ -213,6 +249,8 @@ class HexCAViewer:
                 "  left click: select",
                 "  space: step",
                 "  p: play/pause",
+                "  m: next rule",
+                "  [ ]: rule param -/+",
                 "  c: clear",
                 "  r: randomize",
                 "  t: reset",
@@ -263,6 +301,12 @@ class HexCAViewer:
             self.step()
         elif event.key == "p":
             self.toggle_play()
+        elif event.key == "m":
+            self.cycle_rule()
+        elif event.key == "[":
+            self.adjust_rule_parameter(-1)
+        elif event.key == "]":
+            self.adjust_rule_parameter(1)
         elif event.key == "c":
             self.clear()
         elif event.key == "r":
@@ -289,3 +333,9 @@ class HexCAViewer:
         margin = self.layout.size[0] * 2.0
         self.ax.set_xlim(min(xs) - margin, max(xs) + margin)
         self.ax.set_ylim(min(ys) - margin, max(ys) + margin)
+
+    def _find_current_rule_index(self) -> int:
+        for index, rule in enumerate(self.available_rules):
+            if rule is self.engine.rule:
+                return index
+        return 0
