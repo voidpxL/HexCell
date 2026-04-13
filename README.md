@@ -8,6 +8,7 @@
 - 地图状态与对象分层存储
 - `matplotlib` 可视化验证
 - 点击选格、锚点、范围/环/连线等基础探索能力
+- 第一版多状态离散型六边形元胞自动机
 
 后续目标是迁移到更正式的前端界面，但当前底层保持纯 Python、无 UI 绑定，方便以后接 Web 前端 + Python 后端。
 
@@ -19,12 +20,12 @@
 - 支持格子的静态属性 `attrs` 和动态状态 `state`
 - 支持对象按图层 `layer` 分层挂载到格子上
 - 支持 `matplotlib` 图形界面查看地图、对象和算法叠加结果
+- 支持第一版多状态离散型 CA 的步进与播放验证
 
 当前还没有引入这些内容：
 
 - 移动规则
 - 路径规划
-- 元胞自动机更新
 - Web 接口
 - 正式编辑器 UI
 
@@ -71,7 +72,7 @@ pip install matplotlib
 
 ## 怎么使用这个项目
 
-### 1. 运行 demo
+### 1. 运行地图 demo
 
 ```powershell
 python -m hexcell.app.demo
@@ -105,7 +106,34 @@ python -m hexcell.app.demo
 
 控制台也会打印当前点击的坐标。
 
-### 3. 运行测试
+### 3. 运行 CA demo
+
+```powershell
+python -m hexcell.automata.demo
+```
+
+CA demo 会打开一个单独的 viewer，用于验证第一版多状态离散型元胞自动机。
+
+当前 CA 状态定义：
+
+- `0 idle`
+- `1 seed`
+- `2 active`
+- `3 decay`
+
+当前 CA viewer 交互：
+
+- 左键点击：选中格子
+- `space`：执行一步更新
+- `p`：播放/暂停
+- `c`：清空到 `idle`
+- `r`：随机初始化
+- `t`：恢复到初始状态
+- `0/1/2/3`：把当前选中格设置为对应状态
+
+第一版 CA 目前只考虑格子状态，不考虑对象影响。
+
+### 4. 运行测试
 
 ```powershell
 python -m unittest discover -s tests -v
@@ -118,6 +146,8 @@ python -m unittest discover -s tests -v
 - 地图生成
 - 对象放置和移动
 - 渲染器基础交互
+- CA 状态机与双缓冲更新
+- CA viewer 基础交互
 
 ## 代码里怎么用
 
@@ -149,6 +179,8 @@ print(world.cell_info((0, 0)))
 
 - [docs/reports/01_core_api_design.md](/D:/Engineering/self-study/HexCell/docs/reports/01_core_api_design.md)
 - [docs/reports/02_render_interaction_flow.md](/D:/Engineering/self-study/HexCell/docs/reports/02_render_interaction_flow.md)
+- [docs/reports/03_ca_phase1_design.md](/D:/Engineering/self-study/HexCell/docs/reports/03_ca_phase1_design.md)
+- [docs/reports/04_ca_rule_spec_v1.md](/D:/Engineering/self-study/HexCell/docs/reports/04_ca_rule_spec_v1.md)
 
 这两份报告偏“设计说明”，README 偏“人怎么上手用”。后续如果项目结构、入口命令或交互方式变化，README 应该同步更新，不应该滞后于代码。
 
