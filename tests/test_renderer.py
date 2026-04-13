@@ -25,6 +25,12 @@ class RendererTests(unittest.TestCase):
         renderer.select_coord((0, 0))
         self.assertEqual(renderer.selected_coord, (0, 0))
         self.assertIn("(0, 0)", renderer.ax.get_title())
+        self.assertIn("selected: (0, 0)", renderer.info_text_artist.get_text())
+
+        renderer.set_anchor_coord((1, 0))
+        renderer.toggle_overlay("line")
+        self.assertTrue(renderer.overlay_modes["line"])
+        self.assertGreater(len(renderer.overlay_artists), 0)
 
         plt.close(fig)
 

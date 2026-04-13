@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import matplotlib.pyplot as plt
+
 from hexcell.model.obj import HexObject
 from hexcell.model.world import HexWorld
 from hexcell.render.mpl_renderer import MatplotlibHexRenderer
@@ -36,7 +38,12 @@ def main() -> None:
         show_coords=True,
         show_objects=True,
     )
-    renderer.show()
+    renderer.draw()
+    renderer.select_coord((0, 0))
+    renderer.set_anchor_coord((2, -1))
+    renderer.toggle_overlay("neighbors")
+    renderer.toggle_overlay("line")
+    plt.show()
 
 
 if __name__ == "__main__":
