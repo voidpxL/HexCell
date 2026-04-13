@@ -20,7 +20,7 @@
 - 支持格子的静态属性 `attrs` 和动态状态 `state`
 - 支持对象按图层 `layer` 分层挂载到格子上
 - 支持 `matplotlib` 图形界面查看地图、对象和算法叠加结果
-- 支持第一版多状态离散型 CA 的步进与播放验证
+- 支持第一版多状态离散型 CA 的步进、播放、规则切换与调参验证
 
 当前还没有引入这些内容：
 
@@ -33,26 +33,31 @@
 
 ```text
 hexcell/
-  core/      # 六边形几何与拓扑
-  model/     # 地图、格子、对象状态
-  render/    # matplotlib 验证器
-  app/       # demo 入口
-tests/       # 单元测试
-docs/reports/# 当前阶段设计说明
+  core/        # 六边形几何与拓扑
+  model/       # 地图、格子、对象状态
+  render/      # 通用 matplotlib 地图验证器
+  automata/    # 六边形元胞自动机
+  app/         # demo 入口
+tests/         # 单元测试
+docs/reports/  # 当前阶段设计说明
+docs/assets/   # README 演示资源
+scripts/       # 辅助脚本
 ```
 
 关键文件：
 
-- [hexcell/core/coords.py](/D:/Engineering/self-study/HexCell/hexcell/core/coords.py)
-- [hexcell/core/grid.py](/D:/Engineering/self-study/HexCell/hexcell/core/grid.py)
-- [hexcell/model/world.py](/D:/Engineering/self-study/HexCell/hexcell/model/world.py)
-- [hexcell/render/mpl_renderer.py](/D:/Engineering/self-study/HexCell/hexcell/render/mpl_renderer.py)
-- [hexcell/app/demo.py](/D:/Engineering/self-study/HexCell/hexcell/app/demo.py)
+- [`hexcell/core/coords.py`](hexcell/core/coords.py)
+- [`hexcell/core/grid.py`](hexcell/core/grid.py)
+- [`hexcell/model/world.py`](hexcell/model/world.py)
+- [`hexcell/render/mpl_renderer.py`](hexcell/render/mpl_renderer.py)
+- [`hexcell/automata/engine.py`](hexcell/automata/engine.py)
+- [`hexcell/automata/viewer.py`](hexcell/automata/viewer.py)
 
 ## 环境要求
 
 - Python 3.10 及以上
 - `matplotlib>=3.8`
+- `Pillow`，仅在生成 README GIF 时需要
 
 ## 安装
 
@@ -64,10 +69,26 @@ python -m venv .venv
 pip install -e .
 ```
 
-如果你只是想快速运行，也可以直接安装 `matplotlib`：
+如果你只是想快速运行，也可以直接安装依赖：
 
 ```powershell
-pip install matplotlib
+pip install matplotlib pillow
+```
+
+## 演示效果
+
+### 地图 Explorer
+
+![Hex Explorer Demo](docs/assets/hex_explorer.gif)
+
+### CA Viewer
+
+![CA Viewer Demo](docs/assets/ca_viewer.gif)
+
+如果你修改了 demo 或交互逻辑，可以重新生成 GIF：
+
+```powershell
+python scripts/generate_demo_gifs.py
 ```
 
 ## 怎么使用这个项目
@@ -85,7 +106,7 @@ python -m hexcell.app.demo
 - 放置几个示例对象
 - 默认选中一个格子并设置一个锚点
 
-### 2. 图形界面交互
+### 2. 地图界面交互
 
 - 左键点击：选中一个六边形格子
 - 右键点击：设置或取消锚点
@@ -121,7 +142,13 @@ CA demo 会打开一个单独的 viewer，用于验证第一版多状态离散�
 - `2 active`
 - `3 decay`
 
-当前 CA viewer 交互：
+当前 CA 内置规则：
+
+- `propagation`
+- `propagation_strict`
+- `cyclic_dominance`
+
+### 4. CA viewer 交互
 
 - 左键点击：选中格子
 - `space`：执行一步更新
@@ -135,13 +162,7 @@ CA demo 会打开一个单独的 viewer，用于验证第一版多状态离散�
 
 第一版 CA 目前只考虑格子状态，不考虑对象影响。
 
-当前 CA 内置规则：
-
-- `propagation`
-- `propagation_strict`
-- `cyclic_dominance`
-
-### 4. 运行测试
+### 5. 运行测试
 
 ```powershell
 python -m unittest discover -s tests -v
@@ -153,9 +174,10 @@ python -m unittest discover -s tests -v
 - 像素坐标和 hex 坐标互转
 - 地图生成
 - 对象放置和移动
-- 渲染器基础交互
+- 地图渲染器基础交互
 - CA 状态机与双缓冲更新
 - CA viewer 基础交互
+- 规则切换与参数调节
 
 ## 代码里怎么用
 
@@ -185,19 +207,20 @@ print(world.cell_info((0, 0)))
 
 当前仓库里和设计相关的说明在：
 
-- [docs/reports/01_core_api_design.md](/D:/Engineering/self-study/HexCell/docs/reports/01_core_api_design.md)
-- [docs/reports/02_render_interaction_flow.md](/D:/Engineering/self-study/HexCell/docs/reports/02_render_interaction_flow.md)
-- [docs/reports/03_ca_phase1_design.md](/D:/Engineering/self-study/HexCell/docs/reports/03_ca_phase1_design.md)
-- [docs/reports/04_ca_rule_spec_v1.md](/D:/Engineering/self-study/HexCell/docs/reports/04_ca_rule_spec_v1.md)
+- [`docs/reports/01_core_api_design.md`](docs/reports/01_core_api_design.md)
+- [`docs/reports/02_render_interaction_flow.md`](docs/reports/02_render_interaction_flow.md)
+- [`docs/reports/03_ca_phase1_design.md`](docs/reports/03_ca_phase1_design.md)
+- [`docs/reports/04_ca_rule_spec_v1.md`](docs/reports/04_ca_rule_spec_v1.md)
 
-这两份报告偏“设计说明”，README 偏“人怎么上手用”。后续如果项目结构、入口命令或交互方式变化，README 应该同步更新，不应该滞后于代码。
+这些报告偏“设计说明”，README 偏“人怎么上手用”。后续如果项目结构、入口命令或交互方式变化，README 应该同步更新，不应该滞后于代码。
 
 ## 目前适合做什么
 
 - 六边形网格几何验证
 - 地图可视化原型验证
 - 多对象分层建模试验
-- 后续 Web 前端的后端底座预研
+- 六边形 CA 规则实验
+- 后续 Web 前端后端底座预研
 
 ## 目前不适合做什么
 
@@ -210,4 +233,4 @@ print(world.cell_info((0, 0)))
 - Red Blob Games 的六边形网格资料：
   [Hexagonal Grids](https://www.redblobgames.com/grids/hexagons/)
 - 本地参考实现：
-  [redbloggames_demo.py](/D:/Engineering/self-study/HexCell/redbloggames_demo.py)
+  [`redbloggames_demo.py`](redbloggames_demo.py)
