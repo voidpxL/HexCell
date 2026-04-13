@@ -4,7 +4,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .coords import HEX_DIRECTIONS, HexCoord, add_hex, hex_distance
+from .coords import (
+    HEX_DIRECTIONS,
+    HexCoord,
+    add_hex,
+    hex_distance,
+    hex_linedraw,
+    hex_ring,
+    hex_spiral,
+)
 
 
 @dataclass(frozen=True)
@@ -46,3 +54,18 @@ class HexGrid:
         if a not in self.coords or b not in self.coords:
             raise ValueError("both coordinates must exist in the grid")
         return hex_distance(a, b)
+
+    def line(self, a: HexCoord, b: HexCoord) -> list[HexCoord]:
+        if a not in self.coords or b not in self.coords:
+            raise ValueError("both coordinates must exist in the grid")
+        return [coord for coord in hex_linedraw(a, b) if coord in self.coords]
+
+    def ring(self, center: HexCoord, radius: int) -> list[HexCoord]:
+        if center not in self.coords:
+            raise ValueError("center must exist in the grid")
+        return [coord for coord in hex_ring(center, radius) if coord in self.coords]
+
+    def spiral(self, center: HexCoord, radius: int) -> list[HexCoord]:
+        if center not in self.coords:
+            raise ValueError("center must exist in the grid")
+        return [coord for coord in hex_spiral(center, radius) if coord in self.coords]

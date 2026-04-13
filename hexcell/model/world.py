@@ -37,6 +37,15 @@ class HexWorld:
     def neighbors(self, coord: HexCoord) -> list[HexCoord]:
         return self.grid.neighbors(coord)
 
+    def line(self, start: HexCoord, end: HexCoord) -> list[HexCoord]:
+        return self.grid.line(start, end)
+
+    def ring(self, center: HexCoord, radius: int) -> list[HexCoord]:
+        return self.grid.ring(center, radius)
+
+    def spiral(self, center: HexCoord, radius: int) -> list[HexCoord]:
+        return self.grid.spiral(center, radius)
+
     def add_object(self, obj: HexObject, coord: HexCoord) -> None:
         if obj.id in self.objects:
             raise ValueError(f"object {obj.id!r} already exists")
@@ -76,6 +85,9 @@ class HexWorld:
             raise ValueError(f"cell {coord} does not exist")
 
         return [self.objects[obj_id] for obj_id in cell.object_ids(layer=layer)]
+
+    def layer_names(self) -> list[str]:
+        return sorted({obj.layer for obj in self.objects.values()})
 
     def set_cell_attr(self, coord: HexCoord, key: str, value: Any) -> None:
         cell = self.cells.get(coord)
