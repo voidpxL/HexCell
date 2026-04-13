@@ -1,89 +1,173 @@
-﻿# 数据处理与智能融合组代码与文档规范仓库
+# HexCell
 
-本仓库用于维护数据处理与智能融合组的统一研发规范，覆盖 Python、C/C++、MATLAB 项目，以及交通雷达、无人机避障雷达、雷视融合、IMU+雷达融合等产品线。
+一个用于六边形地图建模与可视化验证的 Python 小项目。
 
-这套规范不是单纯的代码风格手册，而是一套面向“人类开发者 + AI 开发代理”的治理体系，重点约束以下风险：
-- AI 高频生成代码导致的结构膨胀、重复实现和边界漂移。
-- 代码、接口、实验结论与文档长期失真。
-- 产品仓、公共库和实验仓之间的职责混乱。
+当前阶段重点不是业务逻辑，而是先把六边形地图底座做扎实，包括：
 
-文档策略采用“两层制”：
-- 平时只维护轻量但可追溯的小文档和核心主文档。
-- 需要汇报、交付、评审或交接时，再按需合成一份详略得当的 `DETAILED_README`。
+- 六边形坐标与拓扑关系
+- 地图状态与对象分层存储
+- `matplotlib` 可视化验证
+- 点击选格、锚点、范围/环/连线等基础探索能力
 
-## 仓库定位
+后续目标是迁移到更正式的前端界面，但当前底层保持纯 Python、无 UI 绑定，方便以后接 Web 前端 + Python 后端。
 
-- `standards/`：正式规范。包含组级总规范、语言规范和产品线规范。
-- `governance/`：治理制度。包含 review 节奏、重构机制和 AI 汇总生成文档要求。
-- `templates/`：模板资产。包含文档模板、AI 任务模板、评审清单、小文档模板和三类仓库骨架模板。
-- `scripts/`：最小自动化工具。用于检查规范文件完整性和关键字段。
+## 当前能力
 
-## 快速使用
+- 使用 `axial(q, r)` 作为主坐标系统
+- 支持标准六边形区域地图生成
+- 支持邻居、距离、范围、环、连线、旋转等通用算法
+- 支持格子的静态属性 `attrs` 和动态状态 `state`
+- 支持对象按图层 `layer` 分层挂载到格子上
+- 支持 `matplotlib` 图形界面查看地图、对象和算法叠加结果
 
-### 1. 新建项目时
+当前还没有引入这些内容：
 
-根据项目类型复制对应仓库模板：
-- `templates/repo/algorithm-library/`
-- `templates/repo/product-project/`
-- `templates/repo/experiment-project/`
+- 移动规则
+- 路径规划
+- 元胞自动机更新
+- Web 接口
+- 正式编辑器 UI
 
-### 2. 为仓库接入 AI 约束
+## 项目结构
 
-- 保留并按项目实际情况改写根目录 `AGENTS.md`
-- 保留并补全项目级 `docs/AI_CONTEXT.md`
-- 在任务下发时使用 `templates/ai/AI_TASK_TEMPLATE.md`
-- 在开发过程中持续补充 `docs/notes/` 下的小文档
-
-### 3. 需要完整说明书时
-
-- 先确认 `README`、`INTERFACE_SPEC`、`DECISION_LOG`、`AI_CONTEXT` 和 `docs/notes/` 已基本齐全
-- 再使用 `templates/ai/DOC_SYNTHESIS_TASK_TEMPLATE.md` 组织输入
-- 输出到 `docs/DETAILED_README.md`
-
-### 4. 为仓库接入最小检查
-
-运行：
-
-```powershell
-python scripts/check_standards.py --repo-type product-project --target templates/repo/product-project
+```text
+hexcell/
+  core/      # 六边形几何与拓扑
+  model/     # 地图、格子、对象状态
+  render/    # matplotlib 验证器
+  app/       # demo 入口
+tests/       # 单元测试
+docs/reports/# 当前阶段设计说明
 ```
 
-可选仓库类型：
-- `algorithm-library`
-- `product-project`
-- `experiment-project`
+关键文件：
 
-## 推荐落地顺序
+- [hexcell/core/coords.py](/D:/Engineering/self-study/HexCell/hexcell/core/coords.py)
+- [hexcell/core/grid.py](/D:/Engineering/self-study/HexCell/hexcell/core/grid.py)
+- [hexcell/model/world.py](/D:/Engineering/self-study/HexCell/hexcell/model/world.py)
+- [hexcell/render/mpl_renderer.py](/D:/Engineering/self-study/HexCell/hexcell/render/mpl_renderer.py)
+- [hexcell/app/demo.py](/D:/Engineering/self-study/HexCell/hexcell/app/demo.py)
 
-1. 先采用模板建立新仓库或整理旧仓库目录。
-2. 再补齐 `README`、`ARCHITECTURE`、`INTERFACE_SPEC`、`DECISION_LOG`、`AI_CONTEXT` 和 `docs/notes/`。
-3. 把评审清单纳入 code review。
-4. 把检查脚本接入 CI，只卡关键红线，不做重型门禁。
-5. 需要对外汇报、交接或复盘时，再基于代码和小文档生成 `DETAILED_README`。
-6. 每周、每月、每季度按治理制度做 review 和结构收敛。
+## 环境要求
 
-## 使用原则
+- Python 3.10 及以上
+- `matplotlib>=3.8`
 
-- 先管结构，再管风格。
-- 公共能力优先复用，不允许产品线重复造轮子。
-- 文档以代码与仓库内结构化信息为主源，AI 只负责聚合和整理，不负责凭空创造事实。
-- 所有 AI 生成代码都要交代变更意图、风险点、测试点和依赖假设。
-- 过程文档尽量小而准，完整说明书按需生成。
+## 安装
 
-## 关键入口
+建议先创建虚拟环境，再安装项目依赖。
 
-- 组级总规范：`standards/L0_GROUP_STANDARD.md`
-- AI 约束协议：`AI_RULES.md`
-- 简明使用说明：`QUICKSTART.md`
-- AI 口令手册：`PROMPT_PLAYBOOK.md`
-- 跨项目使用说明：`HOW_TO_USE_IN_OTHER_PROJECTS.md`
-- 治理节奏：`governance/REVIEW_AND_RELOAD_POLICY.md`
-- 文档生成规则：`governance/AI_DOCUMENTATION_POLICY.md`
-- 详细 README 模板：`templates/docs/DETAILED_README_TEMPLATE.md`
-- 评审清单：`templates/review/REVIEW_CHECKLIST.md`
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e .
+```
 
-## 维护要求
+如果你只是想快速运行，也可以直接安装 `matplotlib`：
 
-- 规范变更必须同步更新相关模板。
-- 模板变更必须保证 `scripts/check_standards.py` 仍可通过。
-- 任何新增规范都必须说明它解决什么真实问题，不能为形式而形式化。
+```powershell
+pip install matplotlib
+```
+
+## 怎么使用这个项目
+
+### 1. 运行 demo
+
+```powershell
+python -m hexcell.app.demo
+```
+
+运行后会弹出一个 `matplotlib` 窗口，默认会：
+
+- 绘制一个标准六边形地图
+- 显示每个格子的 `(q, r)` 坐标
+- 放置几个示例对象
+- 默认选中一个格子并设置一个锚点
+
+### 2. 图形界面交互
+
+- 左键点击：选中一个六边形格子
+- 右键点击：设置或取消锚点
+- `n`：切换邻居高亮
+- `r`：切换环形高亮
+- `g`：切换范围高亮
+- `l`：切换选中点和锚点之间的连线高亮
+- `[`：减小叠加半径
+- `]`：增大叠加半径
+- `Esc`：清除锚点
+
+图窗会同时显示：
+
+- 主地图
+- 当前选中格子的高亮
+- 右侧信息面板
+- 标题栏中的当前状态
+
+控制台也会打印当前点击的坐标。
+
+### 3. 运行测试
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+这些测试当前覆盖：
+
+- 距离、范围、环、连线、旋转
+- 像素坐标和 hex 坐标互转
+- 地图生成
+- 对象放置和移动
+- 渲染器基础交互
+
+## 代码里怎么用
+
+下面是一个最小例子：
+
+```python
+from hexcell.model.obj import HexObject
+from hexcell.model.world import HexWorld
+
+world = HexWorld.from_hexagon(radius=2)
+
+world.set_cell_attr((0, 0), "terrain", "origin")
+world.set_cell_state((0, 0), "energy", 1.0)
+
+world.add_object(
+    HexObject(id="uav_001", type="uav", layer="unit"),
+    (0, 0),
+)
+
+print(world.neighbors((0, 0)))
+print(world.ring((0, 0), 2))
+print(world.line((0, 0), (1, -2)))
+print(world.cell_info((0, 0)))
+```
+
+## 文档说明
+
+当前仓库里和设计相关的说明在：
+
+- [docs/reports/01_core_api_design.md](/D:/Engineering/self-study/HexCell/docs/reports/01_core_api_design.md)
+- [docs/reports/02_render_interaction_flow.md](/D:/Engineering/self-study/HexCell/docs/reports/02_render_interaction_flow.md)
+
+这两份报告偏“设计说明”，README 偏“人怎么上手用”。后续如果项目结构、入口命令或交互方式变化，README 应该同步更新，不应该滞后于代码。
+
+## 目前适合做什么
+
+- 六边形网格几何验证
+- 地图可视化原型验证
+- 多对象分层建模试验
+- 后续 Web 前端的后端底座预研
+
+## 目前不适合做什么
+
+- 直接当正式编辑器用
+- 直接承载复杂业务规则
+- 直接作为大规模仿真平台终版
+
+## 参考来源
+
+- Red Blob Games 的六边形网格资料：
+  [Hexagonal Grids](https://www.redblobgames.com/grids/hexagons/)
+- 本地参考实现：
+  [redbloggames_demo.py](/D:/Engineering/self-study/HexCell/redbloggames_demo.py)
