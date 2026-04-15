@@ -3,13 +3,21 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
+import sys
 
 import matplotlib.pyplot as plt
 from matplotlib.patches import Circle, Polygon
 
-from hexcell.core.coords import HexCoord, hex_round, hex_to_pixel, make_layout, pixel_to_hex, polygon_corners
+if __package__ in {None, ""}:
+    ROOT = Path(__file__).resolve().parents[1]
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from faction_expansion.engine import FactionExpansionEngine
+else:
+    from .engine import FactionExpansionEngine
 
-from .engine import FactionExpansionEngine
+from hexcell.core.coords import HexCoord, hex_round, hex_to_pixel, make_layout, pixel_to_hex, polygon_corners
 
 
 @dataclass(slots=True)
@@ -311,3 +319,9 @@ class FactionExpansionViewer:
             color_a[1] * weight_a + color_b[1] * weight_b,
             color_a[2] * weight_a + color_b[2] * weight_b,
         )
+
+
+if __name__ == "__main__":
+    from faction_expansion.demo import main
+
+    main()
