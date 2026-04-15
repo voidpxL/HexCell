@@ -25,8 +25,15 @@ class FactionExpansionEngineTests(unittest.TestCase):
                 competition_rate=0.62,
                 min_strength=0.02,
                 claim_threshold=0.08,
+                control_capture_threshold=0.24,
                 contested_ratio=0.72,
                 max_strength=8.0,
+                control_initial=1.0,
+                control_max=3.0,
+                control_recovery_rate=0.30,
+                control_attack_decay=0.55,
+                control_contested_decay=0.22,
+                takeover_margin=0.08,
             ),
         )
 
@@ -34,6 +41,8 @@ class FactionExpansionEngineTests(unittest.TestCase):
         engine = self.build_engine()
         self.assertGreater(engine.faction_strength((-2, 0), "red"), 0.0)
         self.assertGreater(engine.faction_strength((2, 0), "blue"), 0.0)
+        self.assertEqual(engine.owner((-2, 0)), "red")
+        self.assertEqual(engine.owner((2, 0)), "blue")
 
     def test_expansion_reaches_neighbor(self) -> None:
         engine = self.build_engine()
@@ -46,6 +55,16 @@ class FactionExpansionEngineTests(unittest.TestCase):
         for _ in range(8):
             engine.step()
         self.assertTrue(engine.is_contested((0, 0)))
+        self.assertIsNone(engine.owner((0, 0)))
+
+    def test_front_remains_contested_after_more_steps(self) -> None:
+        engine = self.build_engine()
+        for _ in range(16):
+            engine.step()
+        self.assertTrue(engine.is_contested((0, 0)))
+        self.assertIsNone(engine.owner((0, 0)))
+        self.assertGreater(engine.faction_strength((0, 0), "red"), 0.0)
+        self.assertGreater(engine.faction_strength((0, 0), "blue"), 0.0)
 
     def test_reset_restores_initial_sources(self) -> None:
         engine = self.build_engine()
@@ -54,6 +73,7 @@ class FactionExpansionEngineTests(unittest.TestCase):
         self.assertEqual(engine.step_index, 0)
         self.assertGreater(engine.faction_strength((-2, 0), "red"), 0.0)
         self.assertEqual(engine.faction_strength((0, 0), "red"), 0.0)
+        self.assertEqual(engine.owner((-2, 0)), "red")
 
 
 if __name__ == "__main__":

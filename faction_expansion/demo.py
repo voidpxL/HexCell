@@ -52,7 +52,6 @@ def build_demo_engine(radius: int = 8) -> FactionExpansionEngine:
     )
     return FactionExpansionEngine(world=world, factions=factions, config=config)
 
-
 def main() -> None:
     engine = build_demo_engine(radius=8)
     viewer = FactionExpansionViewer(engine=engine, hex_size=1.0, interval_ms=320)

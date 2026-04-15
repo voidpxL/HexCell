@@ -181,6 +181,9 @@ class FactionExpansionViewer:
                 f"  retain: {self.engine.config.retain_rate:.2f}",
                 f"  spread: {self.engine.config.spread_rate:.2f}",
                 f"  competition: {self.engine.config.competition_rate:.2f}",
+                f"  capture_threshold: {self.engine.config.control_capture_threshold:.2f}",
+                f"  control_init: {self.engine.config.control_initial:.2f}",
+                f"  control_decay: {self.engine.config.control_contested_decay:.2f}",
                 f"  contested_ratio: {self.engine.config.contested_ratio:.2f}",
                 "",
                 "selected:",
@@ -192,6 +195,8 @@ class FactionExpansionViewer:
             info = self.engine.cell_info(self.selected_coord)
             lines.append(f"  coord: {info['coord']}")
             lines.append(f"  owner: {info['owner_name'] or 'neutral'}")
+            lines.append(f"  leader: {info['leader_name'] or 'none'}")
+            lines.append(f"  control: {info['control_points']:.3f}")
             lines.append(f"  contested: {info['contested']}")
             lines.append("  strengths:")
             for faction_id, value in info["strengths"]:
@@ -285,12 +290,19 @@ class FactionExpansionViewer:
             weight = top_value / (top_value + second_value)
             base = self._mix_colors(top_color, second_color, weight)
         elif self.engine.owner(coord) is not None:
+            base = self.engine.faction_map[self.engine.owner(coord)].color
+        elif self.engine.influence_leader(coord) is not None:
             base = self.engine.faction_map[top_id].color
         else:
             base = self.style.neutral_color
 
+        owner = self.engine.owner(coord)
+        if owner is not None:
+            intensity = min(1.0, self.engine.control_strength(coord) / self.engine.config.control_max)
+            return self._mix_colors(self.style.neutral_color, base, 0.35 + 0.65 * intensity)
+
         intensity = min(1.0, total / (self.engine.config.max_strength * 0.6))
-        return self._mix_colors(self.style.neutral_color, base, 0.28 + 0.72 * intensity)
+        return self._mix_colors(self.style.neutral_color, base, 0.22 + 0.48 * intensity)
 
     def _cell_edge_color(self, coord: HexCoord) -> tuple[float, float, float]:
         if self.selected_coord == coord:

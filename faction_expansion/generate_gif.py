@@ -31,7 +31,7 @@ def _capture_figure(fig) -> Image.Image:
         "RGBA",
         0,
         1,
-    ).convert("P", palette=Image.ADAPTIVE)
+    ).convert("RGB")
 
 
 def generate_faction_expansion_gif(output_path: Path) -> None:
